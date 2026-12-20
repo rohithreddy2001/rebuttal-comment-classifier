@@ -1,0 +1,52 @@
+﻿[
+  {
+    "id": 1,
+    "reviewer": "Editor",
+    "start": 8,
+    "end": 55,
+    "text": "Please address all reviewer comments carefully.",
+    "posture": "Clarify",
+    "confidence": 0.85,
+    "reason": "Already described; clarify handling of missing notes."
+  },
+  {
+    "id": 2,
+    "reviewer": "Reviewer 1",
+    "start": 70,
+    "end": 150,
+    "text": "1. The evaluation section omits runtime measurements on CPU. Please add a table.",
+    "posture": "Partial agree",
+    "confidence": 0.75,
+    "reason": "Reasonable direction, but requested change is infeasible or out of scope."
+  },
+  {
+    "id": 3,
+    "reviewer": "Reviewer 1",
+    "start": 151,
+    "end": 229,
+    "text": "2. Section 3 claims zero false positives, but Table 2 shows 3 false positives.",
+    "posture": "Contest with evidence",
+    "confidence": 0.85,
+    "reason": "Author's claim contradicts reviewer's factual claim."
+  },
+  {
+    "id": 4,
+    "reviewer": "Reviewer 2",
+    "start": 243,
+    "end": 300,
+    "text": "- Could you clarify how missing author_notes are handled?",
+    "posture": "Partial agree",
+    "confidence": 0.75,
+    "reason": "Reasonable direction, but requested change is infeasible or out of scope."
+  },
+  {
+    "id": 5,
+    "reviewer": "Reviewer 2",
+    "start": 301,
+    "end": 371,
+    "text": "- Add a comparison against a 70B commercial model across 10 languages.",
+    "posture": "Partial agree",
+    "confidence": 0.75,
+    "reason": "Reasonable direction, but requested change is infeasible or out of scope."
+  }
+]

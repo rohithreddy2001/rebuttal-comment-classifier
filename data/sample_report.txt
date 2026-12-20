@@ -1,0 +1,10 @@
+﻿Editor:
+Please address all reviewer comments carefully.
+
+Reviewer #1:
+1. The evaluation section omits runtime measurements on CPU. Please add a table.
+2. Section 3 claims zero false positives, but Table 2 shows 3 false positives.
+
+Reviewer 2:
+- Could you clarify how missing author_notes are handled?
+- Add a comparison against a 70B commercial model across 10 languages.

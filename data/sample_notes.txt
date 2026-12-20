@@ -1,0 +1,1 @@
+﻿Table 2 actually shows 0 false positives; the 3 listed are in the False Negatives column.
