@@ -6,7 +6,12 @@ from typing import Dict, List, Literal, Optional, Tuple
 from llama_cpp import Llama
 from pydantic import BaseModel, Field
 
-from src.prompts import SYSTEM_PROMPT, build_user_prompt
+from src.prompts import (
+    CONTEST_CHECK_PROMPT,
+    THREE_WAY_PROMPT,
+    build_contest_prompt,
+    build_three_way_prompt,
+)
 from src.splitter import CommentSpan, split_report
 
 PostureType = Literal[
@@ -16,16 +21,29 @@ PostureType = Literal[
     "Contest with evidence",
 ]
 
-CODE_TO_POSTURE: Dict[str, PostureType] = {
-    "A": "Agree and amend",
-    "C": "Clarify",
-    "P": "Partial agree",
-    "E": "Contest with evidence",
+WORD_TO_POSTURE: Dict[str, PostureType] = {
+    "AMEND": "Agree and amend",
+    "CLARIFY": "Clarify",
+    "PARTIAL": "Partial agree",
+    "CONTEST": "Contest with evidence",
+}
+
+DEFAULT_REASONS: Dict[PostureType, str] = {
+    "Agree and amend": "Valid critique; update the manuscript to address this point.",
+    "Clarify": "Point appears already covered or needs clearer explanation in the text.",
+    "Partial agree": "Reasonable direction, though the full request may be out of scope.",
+    "Contest with evidence": "Reviewer claim conflicts with evidence provided in author notes.",
 }
 
 DEFAULT_MODEL_PATH = str(
     Path(__file__).resolve().parent.parent / "models" / "qwen2.5-1.5b-instruct-q4_k_m.gguf"
 )
+
+_STOPWORDS = {
+    "the", "and", "for", "that", "this", "with", "from", "are", "was", "were",
+    "have", "has", "not", "but", "you", "your", "please", "add", "show", "shows",
+    "could", "would", "how", "what", "when", "where", "which", "about", "into",
+}
 
 
 class ClassifiedComment(BaseModel):
@@ -39,41 +57,24 @@ class ClassifiedComment(BaseModel):
     reason: str
 
 
-def _parse_slm_lines(raw_text: str) -> Dict[int, Tuple[PostureType, float, str]]:
-    """Parses compact 'id|code|confidence|reason' lines from the SLM."""
-    parsed: Dict[int, Tuple[PostureType, float, str]] = {}
-    for line in raw_text.splitlines():
-        line = line.strip()
-        if not line or "|" not in line:
-            continue
-        parts = [p.strip() for p in line.split("|", 3)]
-        if len(parts) < 4:
-            continue
-        id_match = re.search(r"\d+", parts[0])
-        if not id_match:
-            continue
-        item_id = int(id_match.group(0))
+def _has_topic_overlap(comment_text: str, author_notes: str, min_shared: int = 2) -> bool:
+    """Prevents a 1.5B model from applying author_notes to unrelated comments."""
+    def tokens(s: str) -> set:
+        return {
+            t
+            for t in re.findall(r"[a-z0-9]+", s.lower())
+            if (len(t) >= 3 or t.isdigit()) and t not in _STOPWORDS
+        }
 
-        raw_code = parts[1].upper()
-        if raw_code in CODE_TO_POSTURE:
-            posture = CODE_TO_POSTURE[raw_code]
-        elif "contest" in raw_code.lower():
-            posture = "Contest with evidence"
-        elif "partial" in raw_code.lower():
-            posture = "Partial agree"
-        elif "clarify" in raw_code.lower():
-            posture = "Clarify"
-        else:
-            posture = "Agree and amend"
+    return len(tokens(comment_text) & tokens(author_notes)) >= min_shared
 
-        try:
-            confidence = max(0.0, min(1.0, float(parts[2])))
-        except ValueError:
-            confidence = 0.6
 
-        reason = parts[3] or "Classified from reviewer comment."
-        parsed[item_id] = (posture, confidence, reason)
-    return parsed
+def _parse_single_output(raw_text: str) -> Tuple[PostureType, float, str]:
+    upper = raw_text.upper()
+    for word, posture in WORD_TO_POSTURE.items():
+        if re.search(rf"\b{word}\b", upper):
+            return posture, 0.80, DEFAULT_REASONS[posture]
+    return "Agree and amend", 0.35, "Fallback posture because SLM output could not be parsed."
 
 
 def _apply_contest_guardrail(
@@ -121,28 +122,38 @@ class RebuttalClassifierEngine:
         if not spans:
             return []
 
-        user_prompt = build_user_prompt(spans, author_notes)
-
-        response = self.llm.create_chat_completion(
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt},
-            ],
-            temperature=0.0,
-            max_tokens=160,
-        )
-
-        raw_content = response["choices"][0]["message"]["content"]
-        parsed_by_id = _parse_slm_lines(raw_content)
-
+        has_notes = bool(author_notes and author_notes.strip())
         output: List[Dict] = []
+
         for idx, span in enumerate(spans, start=1):
-            if idx not in parsed_by_id:
-                posture: PostureType = "Agree and amend"
-                confidence = 0.35
-                reason = "Fallback posture because SLM output could not be parsed for this item."
+            is_contest = False
+            if has_notes and _has_topic_overlap(span.text, author_notes or ""):
+                c_resp = self.llm.create_chat_completion(
+                    messages=[
+                        {"role": "system", "content": CONTEST_CHECK_PROMPT},
+                        {"role": "user", "content": build_contest_prompt(span, author_notes or "")},
+                    ],
+                    temperature=0.0,
+                    max_tokens=4,
+                )
+                c_raw = c_resp["choices"][0]["message"]["content"].strip().upper()
+                is_contest = c_raw.startswith("YES")
+
+            if is_contest:
+                posture: PostureType = "Contest with evidence"
+                confidence = 0.85
+                reason = DEFAULT_REASONS[posture]
             else:
-                raw_posture, raw_conf, raw_reason = parsed_by_id[idx]
+                response = self.llm.create_chat_completion(
+                    messages=[
+                        {"role": "system", "content": THREE_WAY_PROMPT},
+                        {"role": "user", "content": build_three_way_prompt(span)},
+                    ],
+                    temperature=0.0,
+                    max_tokens=6,
+                )
+                raw_content = response["choices"][0]["message"]["content"]
+                raw_posture, raw_conf, raw_reason = _parse_single_output(raw_content)
                 posture, confidence, reason = _apply_contest_guardrail(
                     raw_posture, raw_conf, raw_reason, author_notes
                 )

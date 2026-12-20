@@ -1,0 +1,25 @@
+[
+  {
+    "name": "report_1_with_notes",
+    "report": "Editor:\nPlease revise the manuscript to address the reviewers' concerns below.\n\nReviewer #1:\n1. The evaluation section omits runtime measurements on CPU. Please add a table.\n2. Section 3 claims zero false positives, but Table 2 shows 3 false positives.\n\nReviewer 2:\n- Could you clarify how missing author_notes are handled?\n- Add a comparison against a 70B commercial model across 10 languages.",
+    "author_notes": "Table 2 actually shows 0 false positives; the 3 listed are in the False Negatives column.",
+    "gold": [
+      {"reviewer": "Editor", "text": "Please revise the manuscript to address the reviewers' concerns below.", "posture": "Agree and amend"},
+      {"reviewer": "Reviewer 1", "text": "1. The evaluation section omits runtime measurements on CPU. Please add a table.", "posture": "Agree and amend"},
+      {"reviewer": "Reviewer 1", "text": "2. Section 3 claims zero false positives, but Table 2 shows 3 false positives.", "posture": "Contest with evidence"},
+      {"reviewer": "Reviewer 2", "text": "- Could you clarify how missing author_notes are handled?", "posture": "Clarify"},
+      {"reviewer": "Reviewer 2", "text": "- Add a comparison against a 70B commercial model across 10 languages.", "posture": "Partial agree"}
+    ]
+  },
+  {
+    "name": "report_2_no_notes",
+    "report": "Reviewer 1:\n1. Figure 2 lacks axis labels and units, making it unreadable.\n2. The paper never mentions the quantization format used.\n3. Table 4 miscalculates the F1 score for the baseline model.\n\nReviewer 2:\n- Run an additional user study with 200 domain experts before acceptance.",
+    "author_notes": "",
+    "gold": [
+      {"reviewer": "Reviewer 1", "text": "1. Figure 2 lacks axis labels and units, making it unreadable.", "posture": "Agree and amend"},
+      {"reviewer": "Reviewer 1", "text": "2. The paper never mentions the quantization format used.", "posture": "Clarify"},
+      {"reviewer": "Reviewer 1", "text": "3. Table 4 miscalculates the F1 score for the baseline model.", "posture": "Clarify"},
+      {"reviewer": "Reviewer 2", "text": "- Run an additional user study with 200 domain experts before acceptance.", "posture": "Partial agree"}
+    ]
+  }
+]
