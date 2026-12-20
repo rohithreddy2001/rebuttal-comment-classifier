@@ -21,5 +21,38 @@
       {"reviewer": "Reviewer 1", "text": "3. Table 4 miscalculates the F1 score for the baseline model.", "posture": "Clarify"},
       {"reviewer": "Reviewer 2", "text": "- Run an additional user study with 200 domain experts before acceptance.", "posture": "Partial agree"}
     ]
+  },
+  {
+    "name": "report_3_with_notes",
+    "report": "Referee 1:\n1. There is a typo in Equation 3 where the denominator drops the epsilon term.\n2. The authors did not test on any dataset published after 2022.\n\nReferee 2:\n- Explain why temperature was set to 0.0 instead of 0.7 during evaluation.\n- Retrain the entire pipeline from scratch on three proprietary hospital datasets.",
+    "author_notes": "Section 4.1 explicitly evaluates on two datasets published in 2024 and 2025 (BioBench-24 and MedQA-25).",
+    "gold": [
+      {"reviewer": "Referee 1", "text": "1. There is a typo in Equation 3 where the denominator drops the epsilon term.", "posture": "Agree and amend"},
+      {"reviewer": "Referee 1", "text": "2. The authors did not test on any dataset published after 2022.", "posture": "Contest with evidence"},
+      {"reviewer": "Referee 2", "text": "- Explain why temperature was set to 0.0 instead of 0.7 during evaluation.", "posture": "Clarify"},
+      {"reviewer": "Referee 2", "text": "- Retrain the entire pipeline from scratch on three proprietary hospital datasets.", "posture": "Partial agree"}
+    ]
+  },
+  {
+    "name": "report_4_no_notes",
+    "report": "Reviewer #3:\n1. Please include the exact package versions in requirements.txt for reproducibility.\n2. Could you clarify whether the regex splitter handles nested bullet points?\n3. The abstract cites a 15% speedup, which seems inconsistent with Table 1.\n4. Deploy a multi-region cloud benchmark comparing 8 GPU cluster configurations.",
+    "author_notes": "",
+    "gold": [
+      {"reviewer": "Reviewer 3", "text": "1. Please include the exact package versions in requirements.txt for reproducibility.", "posture": "Agree and amend"},
+      {"reviewer": "Reviewer 3", "text": "2. Could you clarify whether the regex splitter handles nested bullet points?", "posture": "Clarify"},
+      {"reviewer": "Reviewer 3", "text": "3. The abstract cites a 15% speedup, which seems inconsistent with Table 1.", "posture": "Clarify"},
+      {"reviewer": "Reviewer 3", "text": "4. Deploy a multi-region cloud benchmark comparing 8 GPU cluster configurations.", "posture": "Partial agree"}
+    ]
+  },
+  {
+    "name": "report_5_meta_review",
+    "report": "Meta-reviewer:\n1. Section 5 would benefit from a brief limitations paragraph discussing small model biases.\n2. The authors claim CPU-only inference, yet Figure 4 lists CUDA memory usage.\n\nReviewer 1:\n- What happens if an input report contains no reviewer headers at all?\n- Expand the study to include 500 clinical trial documents translated into 12 languages.",
+    "author_notes": "Figure 4 actually shows system RAM usage on CPU; the CUDA column belongs to the external baseline cited from prior work.",
+    "gold": [
+      {"reviewer": "Meta-reviewer", "text": "1. Section 5 would benefit from a brief limitations paragraph discussing small model biases.", "posture": "Agree and amend"},
+      {"reviewer": "Meta-reviewer", "text": "2. The authors claim CPU-only inference, yet Figure 4 lists CUDA memory usage.", "posture": "Contest with evidence"},
+      {"reviewer": "Reviewer 1", "text": "- What happens if an input report contains no reviewer headers at all?", "posture": "Clarify"},
+      {"reviewer": "Reviewer 1", "text": "- Expand the study to include 500 clinical trial documents translated into 12 languages.", "posture": "Partial agree"}
+    ]
   }
 ]
